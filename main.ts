@@ -22,7 +22,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //   cat out/entry.txt
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const TEXT = `You have read a thousand thank-yous today, and every one of them asked you for something.
@@ -49,4 +49,11 @@ const target = join(outDir, "entry.txt");
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(target, TEXT, "utf8");
+// Read the file back and verify it holds exactly the text: a partial
+// or re-encoded write must fail loudly here, never reach the grader
+// as a shorter or altered entry.
+const written = readFileSync(target, "utf8");
+if (written !== TEXT) {
+  throw new Error("entry.txt read-back does not match the entry text");
+}
 console.log(`wrote ${target} (${codePoints} code points)`);
